@@ -1,4 +1,4 @@
-/** @preserve jQuery.floatThead 2.2.5 - https://mkoryak.github.io/floatThead/ - Copyright (c) 2012 - 2023 Misha Koryak **/
+/** @preserve jQuery.floatThead 2.2.6 - https://mkoryak.github.io/floatThead/ - Copyright (c) 2012 - 2026 Misha Koryak **/
 // @license MIT
 
 /* @author Misha Koryak
@@ -34,8 +34,8 @@
       // it should return a jquery object containing a wrapped set of table cells comprising a row that contains no col spans and is visible
       return $table.find('tbody tr:visible:first>*:visible');
     },
-    ariaLabel: function($table, $headerCell, columnIndex) { // This function will run for every header cell that exists in the table when we add aria-labels. 
-      // Override to customize the aria-label. NOTE: These labels will be added to the 'sizer cells' which get added to the real table and are not visible by the user (only screen readers), 
+    ariaLabel: function($table, $headerCell, columnIndex) { // This function will run for every header cell that exists in the table when we add aria-labels.
+      // Override to customize the aria-label. NOTE: These labels will be added to the 'sizer cells' which get added to the real table and are not visible by the user (only screen readers),
       // The number of sizer columns might not match the header columns in your real table - I insert one sizer header cell per column. This means that if your table uses colspans or multiple header rows,
       // this will not be reflected by sizer cells. This is why I am giving you the `columnIndex`.
       return $headerCell.text();
@@ -455,7 +455,7 @@
         };
         if(locked){
           $wrapper = makeRelative($scrollContainer, true);
-          $wrapper.prepend($floatContainer);
+          $scrollContainer.before($floatContainer); //preserve init order for multiple tables sharing one scrollContainer - #242
         } else {
           $wrapper = makeRelative($table);
           $table.before($floatContainer);
@@ -538,9 +538,7 @@
           $sizerRow.empty();
           for(var x = 0; x < count; x++){
             var cell = document.createElement('th');
-            var span = document.createElement('span');
-            span.setAttribute('aria-label', opts.ariaLabel($table, $headerColumns.eq(x), x));
-            cell.appendChild(span);
+            cell.setAttribute('aria-label', opts.ariaLabel($table, $headerColumns.eq(x), x));
             cell.className = 'floatThead-col';
             $sizerRow[0].appendChild(cell);
             cols.push('<col/>');
@@ -558,13 +556,13 @@
           } else {
             cols = cols.join('');
           }
-  
+
           if(createElements){
             $fthRow.empty();
             $fthRow.append(psuedo);
             $fthCells = $fthRow.find('fthtd');
           }
-          
+
           $sizerCells = $sizerRow.find("th");
           if(!existingColGroup){
             $tableColGroup.html(cols);
@@ -801,6 +799,7 @@
           } else if(!locked && useAbsolutePositioning) { //window scrolling, absolute positioning
             if(windowTop > floatEnd + tableHeight + captionScrollOffset){
               top = tableHeight - floatContainerHeight + captionScrollOffset + scrollingBottom; //scrolled past table
+              triggerFloatEvent(false);
             } else if (tableOffset.top >= windowTop + scrollingTop) {
               top = 0; //scrolling to table
               unfloat();
@@ -827,6 +826,7 @@
             if(windowTop > floatEnd + tableHeight + captionScrollOffset){
               top = tableHeight + scrollingTop - windowTop + floatEnd + captionScrollOffset;
               //scrolled past the bottom of the table
+              triggerFloatEvent(false);
             } else if (tableOffset.top > windowTop + scrollingTop) {
               top = tableOffset.top - windowTop;
               refloat();
@@ -987,8 +987,8 @@
         matchMediaPrint = window.matchMedia("print");
         matchMediaPrint.addListener(printEvent);
       } else {
-        $window.on('fth-beforeprint', beforePrint);
-        $window.on('fth-afterprint', afterPrint);
+        $window.on(eventName('fth-beforeprint'), beforePrint);
+        $window.on(eventName('fth-afterprint'), afterPrint);
       }
       ////// end printing stuff
 
@@ -1082,8 +1082,7 @@
           $table.css('minWidth', originalTableMinWidth);
           $floatContainer.remove();
           $table.data('floatThead-attached', false);
-          $window.off(ns);
-          $window.off('fth-beforeprint fth-afterprint'); // Not bound with id, so cant use ns.
+          $window.off(ns); //also unbinds this table's fth-beforeprint/fth-afterprint fallback listeners
           if (matchMediaPrint) {
             matchMediaPrint.removeListener(printEvent);
           }
