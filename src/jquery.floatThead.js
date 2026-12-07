@@ -34,8 +34,8 @@
       // it should return a jquery object containing a wrapped set of table cells comprising a row that contains no col spans and is visible
       return $table.find('tbody tr:visible:first>*:visible');
     },
-    ariaLabel: function($table, $headerCell, columnIndex) { // This function will run for every header cell that exists in the table when we add aria-labels. 
-      // Override to customize the aria-label. NOTE: These labels will be added to the 'sizer cells' which get added to the real table and are not visible by the user (only screen readers), 
+    ariaLabel: function($table, $headerCell, columnIndex) { // This function will run for every header cell that exists in the table when we add aria-labels.
+      // Override to customize the aria-label. NOTE: These labels will be added to the 'sizer cells' which get added to the real table and are not visible by the user (only screen readers),
       // The number of sizer columns might not match the header columns in your real table - I insert one sizer header cell per column. This means that if your table uses colspans or multiple header rows,
       // this will not be reflected by sizer cells. This is why I am giving you the `columnIndex`.
       return $headerCell.text();
@@ -538,9 +538,7 @@
           $sizerRow.empty();
           for(var x = 0; x < count; x++){
             var cell = document.createElement('th');
-            var span = document.createElement('span');
-            span.setAttribute('aria-label', opts.ariaLabel($table, $headerColumns.eq(x), x));
-            cell.appendChild(span);
+            cell.setAttribute('aria-label', opts.ariaLabel($table, $headerColumns.eq(x), x));
             cell.className = 'floatThead-col';
             $sizerRow[0].appendChild(cell);
             cols.push('<col/>');
@@ -558,13 +556,13 @@
           } else {
             cols = cols.join('');
           }
-  
+
           if(createElements){
             $fthRow.empty();
             $fthRow.append(psuedo);
             $fthCells = $fthRow.find('fthtd');
           }
-          
+
           $sizerCells = $sizerRow.find("th");
           if(!existingColGroup){
             $tableColGroup.html(cols);
